@@ -22,8 +22,15 @@ def load_line() -> str:
 
 def main() -> int:
     text = load_line()
-    if not text.strip() or len(text) > MAX_CHARS:
+    line = text.strip()
+    if not line:
+        print("entry.txt must hold 1 to 140 characters", file=sys.stderr)
+        return 2
+    if len(line) > MAX_CHARS:
         print(f"entry.txt must hold 1 to {MAX_CHARS} characters", file=sys.stderr)
+        return 2
+    if "\n" in line or "\r" in line:
+        print("entry.txt must hold a single line, no line breaks", file=sys.stderr)
         return 2
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "output")
     out_dir.mkdir(parents=True, exist_ok=True)
