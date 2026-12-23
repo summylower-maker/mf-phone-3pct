@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""Output this entry's one line from a phone at 3% battery.
+
+The line is kept in entry.txt beside this file. Running the program
+checks it is 1 to 140 characters, copies it unchanged to entry.txt
+inside the output directory (MAKEFUN_OUTPUT_DIR, or ./output when that
+is unset) and echoes it to stdout.
+"""
+
+import os
+import sys
+from pathlib import Path
+
+# The competition's gate: the entry must be 1 to 140 characters of text.
+MAX_CHARS = 140
+
+
+def load_line() -> str:
+    line_path = Path(__file__).resolve().parent / "entry.txt"
+    return line_path.read_text(encoding="utf-8")
+
+
+def main() -> int:
+    text = load_line()
+    if not text.strip() or len(text) > MAX_CHARS:
+        print(f"entry.txt must hold 1 to {MAX_CHARS} characters", file=sys.stderr)
+        return 2
+    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "output")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "entry.txt").write_text(text, encoding="utf-8")
+    sys.stdout.write(text)
+    if not text.endswith("\n"):
+        sys.stdout.write("\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
